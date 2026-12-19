@@ -13,6 +13,9 @@
 #include "w32.h"
 #include "edition.h"
 #include <execinfo.h>
+#if defined(__ANDROID__) && __ANDROID_API__ < 33
+static int backtrace(void **b, int n) { (void)b; (void)n; return 0; }
+#endif
 #include <signal.h>
 #include <dlfcn.h>
 #include <fcntl.h>

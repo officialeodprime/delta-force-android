@@ -9,6 +9,7 @@ FNV_GOG = '89e7020487e80f20ddc92ea641c4433b2c6839a82f45a076e414d167d11dd0fe'
 SIMS_STEAM = '526add76cfe829922c291e83f259ad2426735426538b25fba1a23e0ba9bf083b'   # Sims.exe after tools/steamstub.py
 DF1_STEAM = 'bc256a85c95358d3307de426608fb7f553fb69282cc0832e46722dfce61be7d8'   # Df.exe after tools/steamstub21.py (Steam 32620, build 19311)
 DF2_STEAM = '13ca058db64c360e8db1bfec1cbb4b28fa67a970acb049c8b71117233c364566'   # Df2.exe after tools/steamstub21.py (Steam 32630, build 19312)
+DF2_GOG = '04cb82f2dfc4e7fdb14d6e9df63d6bd85c7cf441658d02c1bd43370890011041'  # Df2.exe from GOG, not wrapped
 PROFILES = {
     'df1': dict(name='Delta Force (Steam build 19311)', sha256=DF1_STEAM, hooks=(), overrides=()),
     'df2': dict(name='Delta Force 2 (Steam build 19312)', sha256=DF2_STEAM, hooks=(), overrides=()),
@@ -32,6 +33,8 @@ def identify(path, prepared=False):
     for key, profile in PROFILES.items():
         if sha == profile['sha256']:
             return key
+    if sha == DF2_GOG:
+        return 'df2'
     if prepared:
         manifest = path.with_suffix('.native.json')
         if manifest.is_file():

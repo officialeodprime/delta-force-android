@@ -14,13 +14,13 @@ else
   G=df1; EXE_NAME=Df.exe; SHA=307bd0956f9b05f690b872b9a2823020a66b42eb22519f6d2418cf6cfe5fd98c    # Steam 32620, build 19311
 fi
 [ -f "$GAME/$EXE_NAME" ] || { echo "no Df.exe or Df2.exe in $GAME"; exit 1; }
-[ "$(sha "$GAME/$EXE_NAME")" = "$SHA" ] || { echo "not the supported Steam $EXE_NAME"; exit 1; }
+GOGDF=0; if [ "$(sha "$GAME/$EXE_NAME")" != "$SHA" ]; then echo "WARNING: $EXE_NAME is not the Steam build, treating it as unwrapped (experimental)"; GOGDF=1; fi
 OUT="${2:-$HERE/work/$G}"
 PY="$HERE/.venv/bin/python"
 [ -x "$PY" ] || { python3 -m venv "$HERE/.venv" && "$HERE/.venv/bin/pip" install -q capstone==5.0.7 unicorn==2.1.4; }
 mkdir -p "$OUT"; OUT="$(cd "$OUT" && pwd)"
 python3 "$HERE/tools/compiler_compat.py" "${CC:-clang}" "$OUT/compiler-flags.txt"
-"$PY" "$HERE/tools/steamstub21.py" "$GAME/$EXE_NAME" "$OUT/$EXE_NAME"; EXE="$OUT/$EXE_NAME"
+if [ "$GOGDF" = 1 ]; then cp "$GAME/$EXE_NAME" "$OUT/$EXE_NAME"; else "$PY" "$HERE/tools/steamstub21.py" "$GAME/$EXE_NAME" "$OUT/$EXE_NAME"; fi; EXE="$OUT/$EXE_NAME"
 if [[ -n "${DF_RELINK:-}" && -d "$OUT/obj" ]]; then              # runtime changes only: keep the lifted objects
   echo "== runtime and link (DF_RELINK)"; exec "$HERE/tools/build_runtime.sh" "$OUT"
 fi

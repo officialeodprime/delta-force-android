@@ -118,3 +118,7 @@ void dsr_gl_readback(DSRRenderer *r, void *data, size_t size, volatile uint32_t 
 }
 int dsr_gl_screenshot(DSRRenderer *r, const char *path) { (void)r; (void)path; return -1; }
 int dsr_gl_display_screenshot(const char *path, int width, int height) { (void)path; (void)width; (void)height; return -1; }
+
+void dsr_gl_rect(int x,int y,int w,int h,float r,float g,float b) {
+ glEnable(GL_SCISSOR_TEST); glScissor(x,y,w,h); glClearColor(r,g,b,1); glClear(GL_COLOR_BUFFER_BIT); glDisable(GL_SCISSOR_TEST);
+}

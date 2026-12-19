@@ -120,6 +120,14 @@ static void on_fault(int sig, siginfo_t *si, void *uc)
         uint32_t write = (esr >> 6) & 1;
         void *host_pc = (void *)u->uc_mcontext->__ss.__pc;
         void *host_lr = (void *)u->uc_mcontext->__ss.__lr;
+#elif defined(__linux__) && defined(__aarch64__)
+        ucontext_t *u = uc; uint32_t write = 0;
+        { struct _aarch64_ctx *h = (struct _aarch64_ctx *)u->uc_mcontext.__reserved;
+          for (int k = 0; k < 16 && h->magic && h->size; k++) {
+              if (h->magic == ESR_MAGIC) { write = (uint32_t)((((struct esr_context *)h)->esr >> 6) & 1); break; }
+              h = (struct _aarch64_ctx *)((char *)h + h->size); } }
+        void *host_pc = (void *)u->uc_mcontext.pc;
+        void *host_lr = (void *)u->uc_mcontext.regs[30];
 #else
 #error Unsupported host fault context
 #endif
